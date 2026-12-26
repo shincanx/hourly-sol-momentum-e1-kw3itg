@@ -1,0 +1,32 @@
+Bounty: Hourly Solana Trading Bot Sprint (Dec 26)
+Slug: u-anhtan7d123-hourly-solana-trading-bb48c7e2
+Deadline: 2026-12-28T00:00Z
+Title: Hourly Solana Momentum Rotation
+
+Brief: free-entry, GitHub-backed (repo_url + commit_sha required), paid top 10.
+Harness bars-replay/v1, solana-bars-1h, bars-forward-72h: rank by Net PnL on
+the final 72 hourly bars after the deadline, and a placement must beat the
+buy-and-hold baseline. Assets: FARTCOIN, JITOSOL, POPCAT, RAY, SOL, WETH, WIF.
+Guardrails: at least 8 trades, max drawdown 25%, max weight 25% per asset,
+fee 10 bps + slippage 5 bps, orders fill at the next bar's open.
+Dev window: 136 bars in a downtrend, buy-and-hold about -$880 per $10,000.
+Dev paid zone: top about +$3,142, rank 10 about +$1,473.
+
+Concept: momentum rotation with a regime cash gate. Symbols are ranked by
+volatility-normalised relative strength (3h/6h/12h log returns divided by
+hourly vol * sqrt(lookback), weighted 0.5/0.3/0.2). Breadth plus the median
+6h return scale total exposure across tiers (broad uptrend / moderate / weak
+bounce / probe), capped at 22% per asset. Rebalance every 6 bars only when
+one-way drift is at least 0.30, with incumbent hysteresis; 2.5% per-position
+stop; latched 3% drawdown brake; minimum-8-trades safeguard. main.ts is
+self-contained (node:readline only) and deterministic.
+
+Iteration: at least three measured local variants (full 96/60/22/10 tiers,
+top-2 only, 6/12/24h lookbacks, strict gate with 15% cap, scaled tiers) via
+a local simulator and the kit grade-local. The full-tier draft lost about
+$590 on dev with 136 churned trades; the chosen scaled tiers (60/45/15/6)
+with a latched brake and 12-bar stop cooldown graded -$86.57 net PnL,
+18 trades, 1.04% max drawdown, guardrails compliant — about $764 ahead of
+buy-and-hold, still far below the dev paid zone (+$1,473 rank 10), which is
+accepted: the final window is unseen, so robustly beating buy-and-hold
+beats overfitting the dev bounce.
